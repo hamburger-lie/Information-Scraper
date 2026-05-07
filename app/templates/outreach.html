@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>外联记录</h1>
+<div class="table-wrap">
+<table>
+  <tr><th>达人ID</th><th>联系方式ID</th><th>渠道</th><th>运营</th><th>状态</th><th>备注</th></tr>
+  {% for item in items %}
+  <tr><td>{{ item.creator_id }}</td><td>{{ item.contact_id or "" }}</td><td>{{ item.channel }}</td><td>{{ item.operator or "" }}</td><td>{{ item.status }}</td><td>{{ item.note or "" }}</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

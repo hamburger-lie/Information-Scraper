@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+{% block content %}
+{% if latest_task and latest_task.is_active %}
+<script>setTimeout(() => window.location.reload(), 5000);</script>
+{% endif %}
+
+<section class="workspace">
+  <div class="left-col">
+    <div class="panel command-panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">搜索达人</div>
+          <div class="muted small">输入关键词后自动搜索、抓取、提取联系方式</div>
+        </div>
+      </div>
+      <div class="panel-body">
+        <form class="search-form" method="post" action="/admin/search">
+          <label>
+            <span>关键词</span>
+            <input name="keywords" placeholder="美妆, 护肤, 穿搭" required autofocus>
+          </label>
+          <div class="form-grid">
+            <label>
+              <span>每词页数</span>
+              <input name="pages_per_keyword" type="number" min="1" max="10" value="2">
+            </label>
+            <label>
+              <span>并发抓取</span>
+              <input name="concurrency" type="number" min="1" max="10" value="3">
+            </label>
+          </div>
+          <button type="submit">开始任务</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="quick-stats">
+      <div class="metric">达人总数<strong>{{ creators_total }}</strong></div>
+      <div class="metric">有效联系方式<strong>{{ contacts_total }}</strong></div>
+      <div class="metric">完成任务<strong>{{ completed_tasks }}</strong></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">导出数据</div>
+        <div class="actions">
+          <a class="button" href="/export/creators.csv">导出达人清单</a>
+          <a class="button secondary" href="/export/contacts.csv">只导出联系方式</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="right-col">
+    <div class="panel progress-panel">
+      <div class="panel-head">
+        <div class="panel-title">任务进度</div>
+        {% if latest_task and latest_task.is_active %}
+        <span class="badge badge-warn">运行中</span>
+        {% elif latest_task and latest_task.status == 'failed' %}
+        <span class="badge badge-stop">失败</span>
+        {% elif latest_task %}
+        <span class="badge badge-ok">最近完成</span>
+        {% else %}
+        <span class="badge">暂无任务</span>
+        {% endif %}
+      </div>
+      <div class="panel-body">
+        {% if latest_task %}
+        <div class="progress-main">
+          <div class="progress-top">
+            <strong>#{{ latest_task.id }} {{ latest_task.keywords }}</strong>
+            <span>{{ latest_task.progress }}%</span>
+          </div>
+          <div class="progress-bar"><span style="width: {{ latest_task.progress }}%"></span></div>
+          <div class="task-numbers">
+            <span>发现 {{ latest_task.total_found }}</span>
+            <span>抓取 {{ latest_task.total_scraped }}</span>
+            <span>联系方式 {{ latest_task.total_contacts }}</span>
+          </div>
+          {% if latest_task.error %}
+          <div class="error-box">{{ latest_task.error }}</div>
+          {% endif %}
+        </div>
+        {% else %}
+        <div class="empty-state">还没有搜索任务</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-title">最近任务</div>
+      </div>
+      <div class="task-list">
+        {% if not tasks %}
+        <div class="empty-state">暂无记录</div>
+        {% endif %}
+        {% for item in tasks %}
+        <div class="task-row">
+          <div>
+            <strong>#{{ item.id }} {{ item.keywords }}</strong>
+            <div class="muted small">{{ item.started_at or "未开始" }}</div>
+            {% if item.error %}
+            <div class="task-error">{{ item.error }}</div>
+            {% endif %}
+          </div>
+          <div class="task-status">
+            <span class="badge {% if item.status == 'completed' %}badge-ok{% elif item.status == 'failed' %}badge-stop{% elif item.is_active %}badge-warn{% endif %}">{{ item.status }}</span>
+            <span class="muted small">{{ item.total_found }} / {{ item.total_scraped }} / {{ item.total_contacts }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel results-panel">
+  <div class="panel-head">
+    <div class="panel-title">最新达人</div>
+    <a class="button secondary" href="/admin/creators?has_contact=1">查看有联系方式</a>
+  </div>
+  <div class="table-wrap flat">
+    <table>
+      <tr>
+        <th>达人</th>
+        <th>状态</th>
+        <th>粉丝</th>
+        <th>联系方式</th>
+        <th>评分</th>
+        <th>操作</th>
+      </tr>
+      {% if not creators %}
+      <tr><td colspan="6">暂无达人</td></tr>
+      {% endif %}
+      {% for item in creators %}
+      <tr>
+        <td>
+          <a href="/admin/creators/{{ item.id }}"><strong>{{ item.nickname or "待抓取" }}</strong></a>
+          <div class="muted small">{{ item.search_keyword or item.sec_uid or "" }}</div>
+        </td>
+        <td><span class="badge {% if item.status in ['fetched', 'partial'] %}badge-ok{% elif item.status == 'fetch_failed' %}badge-stop{% elif item.status == 'fetching' %}badge-warn{% endif %}">{{ item.status }}</span></td>
+        <td>{{ item.follower_count or "" }}</td>
+        <td>{{ " / ".join(contact_map.get(item.id, [])) if contact_map.get(item.id) else "无" }}</td>
+        <td><strong>{{ item.target_match_score }}</strong></td>
+        <td><a href="{{ item.profile_url }}" target="_blank">打开主页</a></td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</section>
+
+<style>
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 420px;
+    gap: 18px;
+    align-items: start;
+  }
+  .left-col, .right-col {
+    display: grid;
+    gap: 14px;
+  }
+  .command-panel {
+    border-top: 4px solid var(--brand);
+  }
+  .search-form {
+    display: grid;
+    gap: 14px;
+  }
+  .search-form label {
+    display: grid;
+    gap: 7px;
+    color: #435268;
+    font-weight: 800;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(120px, 1fr));
+    gap: 12px;
+  }
+  .quick-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .progress-main {
+    display: grid;
+    gap: 12px;
+  }
+  .progress-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .progress-bar {
+    height: 12px;
+    overflow: hidden;
+    background: #e7edf4;
+    border-radius: 999px;
+  }
+  .progress-bar span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--brand), var(--accent));
+    border-radius: inherit;
+  }
+  .task-numbers {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .task-numbers span {
+    padding: 10px;
+    color: #344256;
+    background: #f7f9fb;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    text-align: center;
+    font-weight: 750;
+  }
+  .task-list {
+    display: grid;
+  }
+  .error-box,
+  .task-error {
+    color: #8c2f22;
+    background: #fff0ec;
+    border: 1px solid #ffd1c7;
+    border-radius: 8px;
+  }
+  .error-box {
+    padding: 12px;
+    line-height: 1.55;
+  }
+  .task-error {
+    max-width: 300px;
+    margin-top: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .task-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .task-row:last-child {
+    border-bottom: 0;
+  }
+  .task-status {
+    display: grid;
+    justify-items: end;
+    gap: 5px;
+  }
+  .results-panel {
+    margin-top: 18px;
+  }
+  .flat {
+    border: 0;
+    border-radius: 0 0 8px 8px;
+  }
+  .empty-state {
+    padding: 22px;
+    color: var(--muted);
+    text-align: center;
+  }
+  @media (max-width: 980px) {
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 680px) {
+    .form-grid,
+    .quick-stats,
+    .task-numbers {
+      grid-template-columns: 1fr;
+    }
+    .panel-head,
+    .task-row,
+    .progress-top {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+    .actions {
+      width: 100%;
+      justify-content: stretch;
+    }
+    .actions .button {
+      width: 100%;
+    }
+  }
+</style>
+{% endblock %}

@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>抖音达人建联工具</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --panel: #ffffff;
+      --line: #dbe2ea;
+      --line-strong: #c3ceda;
+      --text: #17202a;
+      --muted: #66758a;
+      --brand: #0f766e;
+      --brand-dark: #115e59;
+      --accent: #2563eb;
+      --good: #15803d;
+      --warn: #b45309;
+      --bad: #b91c1c;
+      --soft: #eef5f4;
+      --shadow: 0 12px 30px rgba(24, 39, 75, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--bg);
+      font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+      font-size: 14px;
+    }
+    a { color: var(--brand-dark); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 14px 28px;
+      background: rgba(255, 255, 255, 0.96);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(10px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: 0;
+    }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      color: white;
+      background: var(--brand);
+      font-weight: 900;
+    }
+    nav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    nav a {
+      display: inline-flex;
+      align-items: center;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 7px;
+      color: #344256;
+      font-weight: 700;
+    }
+    nav a:hover { background: var(--soft); text-decoration: none; }
+    main { max-width: 1280px; margin: 0 auto; padding: 26px; }
+    h1 { margin: 0 0 16px; font-size: 24px; line-height: 1.25; }
+    h2 { margin: 26px 0 12px; font-size: 17px; }
+    p { margin: 0; }
+    input, select, button, textarea {
+      font: inherit;
+    }
+    input, select, textarea {
+      width: 100%;
+      min-height: 40px;
+      padding: 9px 11px;
+      color: var(--text);
+      background: white;
+      border: 1px solid var(--line-strong);
+      border-radius: 7px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+    button, .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 9px 14px;
+      border: 0;
+      border-radius: 7px;
+      color: white;
+      background: var(--brand);
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    button:hover, .button:hover { background: var(--brand-dark); text-decoration: none; }
+    .button.secondary { color: #243244; background: #e9eef4; }
+    .button.secondary:hover { background: #dbe3ed; }
+    .muted { color: var(--muted); }
+    .small { font-size: 12px; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .panel-title { font-weight: 850; font-size: 16px; }
+    .panel-body { padding: 18px; }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .metric {
+      padding: 16px;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .metric strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 28px;
+      line-height: 1;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: middle;
+      font-size: 13px;
+    }
+    th {
+      color: #4b5b70;
+      background: #f8fafc;
+      font-weight: 800;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: #344256;
+      background: #eef2f7;
+      font-size: 12px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+    .badge-ok { color: var(--good); background: #dcfce7; }
+    .badge-warn { color: var(--warn); background: #fef3c7; }
+    .badge-stop { color: var(--bad); background: #fee2e2; }
+    @media (max-width: 760px) {
+      header { align-items: flex-start; flex-direction: column; padding: 14px 16px; }
+      main { padding: 16px; }
+      nav { width: 100%; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 2px; }
+      nav a { flex: 0 0 auto; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/admin/search">
+      <span class="brand-mark">抖</span>
+      <span>达人建联工作台</span>
+    </a>
+    <nav>
+      <a href="/admin/search">搜索</a>
+      <a href="/admin/creators">达人</a>
+      <a href="/admin/contacts">联系方式</a>
+      <a href="/admin/dashboard">统计</a>
+      <a href="/export/creators.csv">导出</a>
+    </nav>
+  </header>
+  <main>{% block content %}{% endblock %}</main>
+</body>
+</html>

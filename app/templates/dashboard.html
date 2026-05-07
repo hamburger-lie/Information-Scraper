@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>抓取 Dashboard</h1>
+<section class="metrics">
+  <div class="metric">达人主档<strong>{{ creators }}</strong></div>
+  <div class="metric">联系方式<strong>{{ contacts }}</strong></div>
+  <div class="metric">外联记录<strong>{{ outreach }}</strong></div>
+  <div class="metric">今日抓取<strong>{{ today_scraped }}</strong></div>
+  <div class="metric">今日 Cost<strong>{{ today_used }} / {{ daily_budget }} ({{ budget_ratio }}%)</strong></div>
+  <div class="metric">联系方式命中率<strong>{{ contact_hit_rate }}%</strong></div>
+</section>
+
+<h2>状态分布</h2>
+<div class="table-wrap">
+<table>
+  <tr><th>状态</th><th>数量</th></tr>
+  {% for status, count in status_counts.items() %}
+  <tr><td>{{ status }}</td><td>{{ count }}</td></tr>
+  {% endfor %}
+</table>
+</div>
+
+<h2>最近失败</h2>
+<div class="table-wrap">
+<table>
+  <tr><th>达人</th><th>sec_uid</th><th>失败原因</th><th>失败时间</th><th>操作</th></tr>
+  {% if not failed_items %}
+  <tr><td colspan="5">无</td></tr>
+  {% endif %}
+  {% for item in failed_items %}
+  <tr>
+    <td>{{ item.nickname }}</td>
+    <td>{{ item.sec_uid }}</td>
+    <td>{{ item.error }}</td>
+    <td>{{ item.failed_at }}</td>
+    <td>
+      <form method="post" action="/admin/creators/{{ item.id }}/rescrape">
+        <button type="submit">重试</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+
+<h2>最近队列任务</h2>
+<div class="table-wrap">
+<table>
+  <tr><th>任务</th><th>开始</th><th>结束</th><th>已排队</th><th>已处理</th><th>失败</th><th>状态</th></tr>
+  {% if not latest_task %}
+  <tr><td colspan="7">无</td></tr>
+  {% else %}
+  <tr>
+    <td>{{ latest_task.task_id }}</td>
+    <td>{{ latest_task.started_at or "未开始" }}</td>
+    <td>{{ latest_task.finished_at or "进行中" }}</td>
+    <td>{{ latest_task.queued_count }}</td>
+    <td>{{ latest_task.processed_count }}</td>
+    <td>{{ latest_task.failed_count }}</td>
+    <td>{{ latest_task.status }}</td>
+  </tr>
+  {% endif %}
+</table>
+</div>
+
+<h2>最近搜索任务</h2>
+<div class="table-wrap">
+<table>
+  <tr><th>ID</th><th>关键词</th><th>状态</th><th>发现</th><th>抓取成功</th><th>联系方式</th><th>开始</th><th>结束</th></tr>
+  {% if not recent_search_tasks %}
+  <tr><td colspan="8">无</td></tr>
+  {% endif %}
+  {% for item in recent_search_tasks %}
+  <tr>
+    <td>{{ item.id }}</td>
+    <td>{{ item.keywords }}</td>
+    <td>{{ item.status }}</td>
+    <td>{{ item.total_found }}</td>
+    <td>{{ item.total_scraped }}</td>
+    <td>{{ item.total_contacts }}</td>
+    <td>{{ item.started_at or "未开始" }}</td>
+    <td>{{ item.finished_at or "进行中" }}</td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

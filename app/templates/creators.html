@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>达人列表</h1>
+<div class="metrics">
+  <div class="metric">库内达人总数<strong>{{ total_creators }}</strong></div>
+  <div class="metric">当前显示<strong>{{ filtered_count }}</strong></div>
+  <div class="metric">待抓取<strong>{{ status_counts.get("pending", 0) }}</strong></div>
+  <div class="metric">抓取失败<strong>{{ status_counts.get("fetch_failed", 0) }}</strong></div>
+</div>
+<form method="post">
+  <input name="profile_url" placeholder="抖音主页 URL">
+  <input name="sec_uid" placeholder="sec_uid，可空">
+  <button type="submit">录入达人</button>
+</form>
+<form method="get">
+  <input name="min_score" placeholder="最低分，如 60" value="{{ filters.min_score if filters else '' }}">
+  <input name="min_followers" placeholder="最少粉丝" value="{{ filters.min_followers if filters else '' }}">
+  <input name="max_followers" placeholder="最多粉丝" value="{{ filters.max_followers if filters else '' }}">
+  <select name="is_beauty_fashion">
+    <option value="" {% if not filters or filters.is_beauty_fashion == '' %}selected{% endif %}>全部方向</option>
+    <option value="1" {% if filters and filters.is_beauty_fashion == 1 %}selected{% endif %}>只看美妆</option>
+    <option value="0" {% if filters and filters.is_beauty_fashion == 0 %}selected{% endif %}>非美妆</option>
+  </select>
+  <select name="sort_by">
+    <option value="score" {% if not filters or filters.sort_by == 'score' %}selected{% endif %}>按评分</option>
+    <option value="followers" {% if filters and filters.sort_by == 'followers' %}selected{% endif %}>按粉丝</option>
+    <option value="created_at" {% if filters and filters.sort_by == 'created_at' %}selected{% endif %}>按创建时间</option>
+  </select>
+  <label><input type="checkbox" name="has_contact" value="1" {% if filters and filters.has_contact %}checked{% endif %}> 只看有联系方式</label>
+  <button type="submit">筛选</button>
+  <a href="/export/contacts.csv">导出联系人 CSV</a>
+</form>
+<div class="table-wrap">
+<table>
+  <tr><th>达人</th><th>搜索词</th><th>主页</th><th>状态</th><th>粉丝</th><th>联系方式</th><th>方向</th><th>带货</th><th>女粉</th><th>分数</th></tr>
+  {% if not items %}
+  <tr><td colspan="10">暂无达人数据。命令行跑完后会显示在这里。</td></tr>
+  {% endif %}
+  {% for item in items %}
+  <tr>
+    <td><a href="/admin/creators/{{ item.id }}">{{ item.nickname or "待抓取" }}</a><div class="muted">{{ item.douyin_id or item.sec_uid or "" }}</div></td>
+    <td>{{ item.search_keyword or "" }}</td>
+    <td><a href="{{ item.profile_url }}" target="_blank">打开主页</a></td>
+    <td>{{ item.status }}</td>
+    <td>{{ item.follower_count or "" }}</td>
+    <td>{{ " / ".join(contact_map.get(item.id, [])) if contact_map.get(item.id) else "" }}</td>
+    <td>{% if item.is_beauty_fashion %}<span class="badge badge-ok">美妆时尚</span>{% else %}<span class="badge">未命中</span>{% endif %}</td>
+    <td>{% if item.has_ecommerce %}<span class="badge badge-ok">有</span>{% else %}<span class="badge">无</span>{% endif %}</td>
+    <td>{{ item.female_ratio or "" }} {{ item.female_ratio_source }}</td>
+    <td><strong>{{ item.target_match_score }}</strong></td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

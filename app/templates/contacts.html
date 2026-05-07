@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>联系方式表</h1>
+<p><a href="/export/contacts.csv">导出联系人 CSV</a></p>
+<div class="table-wrap">
+<table>
+  <tr><th>达人ID</th><th>类型</th><th>联系方式</th><th>置信度</th><th>来源字段</th><th>上下文</th></tr>
+  {% for item in items %}
+  <tr><td>{{ item.creator_id }}</td><td>{{ item.contact_type }}</td><td>{{ item.contact_value }}</td><td>{{ item.confidence }}</td><td>{{ item.source_field }}</td><td>{{ item.context_snippet }}</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

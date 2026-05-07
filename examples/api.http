@@ -1,0 +1,42 @@
+### 批量录入主页 URL / sec_uid
+POST http://localhost:8000/creators/bulk
+Content-Type: application/json
+
+{
+  "items": [
+    {
+      "profile_url": "https://www.douyin.com/user/sec_zhou",
+      "sec_uid": "sec_zhou"
+    }
+  ]
+}
+
+### 触发抓取 pending 达人
+POST http://localhost:8000/scrape/run
+Content-Type: application/json
+
+{
+  "all_pending": true
+}
+
+### 目标达人过滤
+GET http://localhost:8000/creators?is_beauty_fashion=true&has_ecommerce=true&min_followers=10000&max_followers=800000&min_female_ratio=0.65&min_score=60&has_contact=true
+
+### 联系方式列表
+GET http://localhost:8000/contacts?type=wechat&confidence=high
+
+### 导出联系人 CSV
+GET http://localhost:8000/export/contacts.csv
+
+### 新增外联记录
+POST http://localhost:8000/outreach
+Content-Type: application/json
+
+{
+  "creator_id": 1,
+  "contact_id": 1,
+  "channel": "微信",
+  "operator": "运营A",
+  "status": "pending",
+  "note": "人工准备外联"
+}
